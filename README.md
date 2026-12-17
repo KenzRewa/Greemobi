@@ -1,36 +1,54 @@
 # GREEMOBI
 
-GREEMOBI is an Android desktop environment prototype designed to make a phone feel more like a Windows-style laptop workspace.
+GREEMOBI is an Android desktop-shell project with a touch-friendly, Windows-inspired workspace.
 
-## Project status
+## Current implementation (1.0.0 development)
 
-Version: `1.0.0-dev`
+- Android app hosting a bundled desktop UI.
+- Start menu, taskbar, clock, app shortcuts, and in-app windows.
+- Touch-dragging and maximize/minimize/close controls for app windows.
+- Android Storage Access Framework file picker (the user selects each file).
+- Android device information and overlay-permission status.
+- Preview terminal with demo-only commands.
 
-This repository starts with the Android desktop shell and CI build pipeline. The first milestone includes a touch-friendly desktop UI, taskbar, app launcher, resizable in-app windows, and a terminal preview. Linux userspace and Shizuku integration are separate milestones and are not represented as complete yet.
+## Not implemented yet
+
+- A real Linux userspace / package manager / executable shell.
+- Shizuku service integration.
+- A system-wide floating window service over other Android apps.
+- Full file manager operations (copy, move, delete, directory browsing).
+- Multi-window persistence, keyboard shortcuts, and production accessibility testing.
+
+The terminal is deliberately labelled as a preview. It does not execute operating-system commands.
 
 ## Requirements
 
-- Android 10 (API 29) or newer
-- ARM64 devices are the primary target; Android Gradle builds may also produce other supported ABIs
-- Root is not required
-- Shizuku is optional and will only be used for supported privileged Android operations
+- Android 10 (API 29) or newer.
+- Root is not required.
+- ARM64 is the primary target.
+- Shizuku is optional and is not connected in this version.
 
 ## Build
 
-Open this project in Android Studio, or run:
+GitHub Actions builds a debug APK on pushes to `main` and on manual workflow dispatch. The artifact is named `GREEMOBI-1.0.0-debug`.
+
+Local build:
 
 ```bash
-gradle :app:assembleDebug
+gradle --no-daemon :app:assembleDebug
 ```
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Important technical notes
+## Technical limits
 
-- The desktop shell runs as a normal Android application.
-- Floating windows inside GREEMOBI do not require the Android overlay permission.
-- Drawing over other apps requires the user to grant Android's `SYSTEM_ALERT_WINDOW` permission.
-- A normal APK cannot replace the device's Android Linux kernel. Linux command execution will require a userspace environment; Shizuku does not grant kernel access or root.
+A normal APK cannot replace Android's Linux kernel. Linux command execution needs a userspace runtime (for example, a separately packaged or downloaded rootless userspace). Shizuku can expose selected Android service operations with user authorization; it does not grant root or kernel replacement.
+
+The Android overlay permission only authorizes drawing over other apps. This build checks the permission but does not yet implement a foreground overlay service.
+
+## Security
+
+The WebView loads only the bundled local desktop page. Its JavaScript bridge is intended for this trusted page. File selection uses Android's system document picker and does not request broad storage access.
 
 ## License
 
